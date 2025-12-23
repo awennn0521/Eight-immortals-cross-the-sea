@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>八仙過海小故事</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #8e44ad 0%, #3498db 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .story-container {
+      max-width: 900px;
+      width: 100%;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #8e44ad 0%, #3498db 100%);
+      padding: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      color: white;
+      font-size: 36px;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .header p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 18px;
+    }
+
+    .video-wrapper {
+      position: relative;
+      padding: 30px;
+      background: white;
+    }
+
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%; /* 16:9 aspect ratio */
+      height: 0;
+      overflow: hidden;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .back-button {
+      text-align: center;
+      padding: 30px;
+      background: white;
+    }
+
+    .back-button button {
+      padding: 15px 40px;
+      background: #8e44ad;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 10px rgba(142, 68, 173, 0.3);
+    }
+
+    .back-button button:hover {
+      background: #732d91;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(142, 68, 173, 0.4);
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 28px;
+      }
+
+      .header p {
+        font-size: 16px;
+      }
+
+      .video-wrapper {
+        padding: 20px;
+      }
+
+      .back-button {
+        padding: 20px;
+      }
+
+      .back-button button {
+        padding: 12px 30px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="story-container">
+    <div class="header">
+      <h1>🌊 八仙過海小故事 🌊</h1>
+      <p>一起來欣賞八仙過海的精彩傳說</p>
+    </div>
+
+    <div class="video-wrapper">
+      <div class="video-container">
+        <iframe 
+          src="https://www.youtube.com/embed/sRH-0wCvQlg?si=98C3KG8t5P5YgAt8" 
+          title="八仙過海小故事" 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+
+    <div class="back-button">
+      <button onclick="history.back()">← 返回首頁</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>八仙過海 - 卡牌遊戲</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Microsoft YaHei', '微軟正黑體', Arial, sans-serif;
+      background: linear-gradient(135deg, #8e44ad 0%, #3498db 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .game-container {
+      max-width: 800px;
+      width: 100%;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 30px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #8e44ad;
+      text-decoration: none;
+      border-radius: 50px;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .back-btn:hover {
+      background: white;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .header {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .info {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .info > div {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .info span {
+      color: #8e44ad;
+      font-size: 24px;
+      margin-top: 5px;
+    }
+
+    #restart {
+      width: 100%;
+      padding: 12px;
+      background: #8e44ad;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    #restart:hover {
+      background: #732d91;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .card {
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, #8e44ad 0%, #3498db 100%);
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.3s;
+      position: relative;
+      transform-style: preserve-3d;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '✨';
+      position: absolute;
+      font-size: 40px;
+      color: rgba(255, 255, 255, 0.8);
+      z-index: 2;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .card.flipped {
+      background: white;
+      border: 3px solid #8e44ad;
+    }
+
+    .card.flipped::before {
+      display: none;
+    }
+
+    .card.matched {
+      background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%);
+      cursor: default;
+      animation: matchAnimation 0.5s;
+      border: 3px solid #c0392b;
+    }
+
+    .card.matched::before {
+      display: none;
+    }
+
+    .card-image {
+      width: 80%;
+      height: 80%;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card.flipped .card-image,
+    .card.matched .card-image {
+      opacity: 1;
+    }
+
+    @keyframes matchAnimation {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.1) rotate(-5deg); }
+      75% { transform: scale(1.1) rotate(5deg); }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      animation: modalAppear 0.5s;
+    }
+
+    @keyframes modalAppear {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-content h2 {
+      color: #8e44ad;
+      margin-bottom: 20px;
+      font-size: 32px;
+    }
+
+    .modal-content p {
+      font-size: 20px;
+      margin: 10px 0;
+      color: #333;
+    }
+
+    .modal-content span {
+      color: #8e44ad;
+      font-weight: bold;
+    }
+
+    #playAgain {
+      margin-top: 20px;
+      padding: 12px 30px;
+      background: #8e44ad;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    #playAgain:hover {
+      background: #732d91;
+    }
+
+    @media (max-width: 600px) {
+      .game-board {
+        gap: 8px;
+        padding: 15px;
+      }
+
+      .card::before {
+        font-size: 30px;
+      }
+
+      .info {
+        font-size: 14px;
+      }
+
+      .info span {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <a href="index.html" class="back-btn">
+      <span>←</span>
+      <span>返回首頁</span>
+    </a>
+
+    <div class="header">
+      <div class="info">
+        <div class="score">分數: <span id="score">0</span></div>
+        <div class="time">時間: <span id="time">0</span>秒</div>
+        <div class="moves">步數: <span id="moves">0</span></div>
+      </div>
+      <button id="restart">重新開始</button>
+    </div>
+
+    <div class="game-board" id="gameBoard"></div>
+
+    <div class="modal" id="modal">
+      <div class="modal-content">
+        <h2>🎉 恭喜過關!</h2>
+        <p>總分數: <span id="finalScore"></span></p>
+        <p>用時: <span id="finalTime"></span>秒</p>
+        <p>步數: <span id="finalMoves"></span></p>
+        <button id="playAgain">再玩一次</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 八仙圖片網址
+    const symbols = [
+      'https://i.ibb.co/vCshTPtq/IMG-0609-removebg-preview.png',      // 驢子 (張果老)
+      'https://i.ibb.co/xSY7DjGh/IMG-0601-removebg-preview.png',      // 葫蘆 (鐵拐李)
+      'https://i.ibb.co/Q5BPckm/IMG-1747-removebg-preview.png',       // 芭蕉葉 (漢鍾離)
+      'https://i.ibb.co/hFLkGr9N/IMG-1745-removebg-preview.png',      // 花籃 (藍采和)
+      'https://i.ibb.co/9m4Y1RR2/IMG-1746-removebg-preview.png',      // 蓮花 (何仙姑)
+      'https://i.ibb.co/FLzYzVd4/IMG-0603-removebg-preview.png',      // 笛子 (韓湘子)
+      'https://i.ibb.co/v4JbshtM/IMG-1744-removebg-preview.png',      // 玉板 (曹國舅)
+      'https://i.ibb.co/NnQGFmbC/IMG-0602-removebg-preview.png'       // 寶劍 (呂洞賓)
+    ];
+
+    let cards = [...symbols, ...symbols];
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let moves = 0;
+    let score = 0;
+    let time = 0;
+    let timerInterval;
+    let canFlip = true;
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        time++;
+        document.getElementById('time').textContent = time;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+    }
+
+    function updateScore(points) {
+      score += points;
+      document.getElementById('score').textContent = score;
+    }
+
+    function updateMoves() {
+      moves++;
+      document.getElementById('moves').textContent = moves;
+    }
+
+    function createCard(symbol, index) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.symbol = symbol;
+      card.dataset.index = index;
+
+      const img = document.createElement('img');
+      img.src = symbol;
+      img.className = 'card-image';
+      img.alt = '八仙卡牌';
+      card.appendChild(img);
+
+      card.addEventListener('click', flipCard);
+
+      return card;
+    }
+
+    function flipCard() {
+      if (!canFlip) return;
+      if (this.classList.contains('flipped') || this.classList.contains('matched')) return;
+      if (flippedCards.length >= 2) return;
+
+      if (flippedCards.length === 0 && moves === 0) {
+        startTimer();
+      }
+
+      this.classList.add('flipped');
+      flippedCards.push(this);
+
+      if (flippedCards.length === 2) {
+        canFlip = false;
+        updateMoves();
+        checkMatch();
+      }
+    }
+
+    function checkMatch() {
+      const [card1, card2] = flippedCards;
+      const isMatch = card1.dataset.symbol === card2.dataset.symbol;
+
+      if (isMatch) {
+        setTimeout(() => {
+          card1.classList.add('matched');
+          card2.classList.add('matched');
+          card1.classList.remove('flipped');
+          card2.classList.remove('flipped');
+          matchedPairs++;
+          updateScore(100);
+          flippedCards = [];
+          canFlip = true;
+
+          if (matchedPairs === symbols.length) {
+            gameWon();
+          }
+        }, 500);
+      } else {
+        setTimeout(() => {
+          card1.classList.remove('flipped');
+          card2.classList.remove('flipped');
+          flippedCards = [];
+          canFlip = true;
+          updateScore(-10);
+        }, 1000);
+      }
+    }
+
+    function gameWon() {
+      stopTimer();
+
+      const timeBonus = Math.max(0, 300 - time * 5);
+      const moveBonus = Math.max(0, 200 - moves * 10);
+      const finalScore = score + timeBonus + moveBonus;
+
+      document.getElementById('finalScore').textContent = finalScore;
+      document.getElementById('finalTime').textContent = time;
+      document.getElementById('finalMoves').textContent = moves;
+
+      setTimeout(() => {
+        document.getElementById('modal').classList.add('show');
+      }, 500);
+    }
+
+    function initGame() {
+      const gameBoard = document.getElementById('gameBoard');
+      gameBoard.innerHTML = '';
+
+      cards = shuffle([...symbols, ...symbols]);
+      flippedCards = [];
+      matchedPairs = 0;
+      moves = 0;
+      score = 0;
+      time = 0;
+      canFlip = true;
+
+      document.getElementById('score').textContent = '0';
+      document.getElementById('time').textContent = '0';
+      document.getElementById('moves').textContent = '0';
+      document.getElementById('modal').classList.remove('show');
+
+      stopTimer();
+
+      cards.forEach((symbol, index) => {
+        gameBoard.appendChild(createCard(symbol, index));
+      });
+    }
+
+    document.getElementById('restart').addEventListener('click', initGame);
+    document.getElementById('playAgain').addEventListener('click', initGame);
+
+    initGame();
+  </script>
+</body>
+</html>
